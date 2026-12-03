@@ -165,6 +165,10 @@
   @media(max-width:700px){.qcard{margin-top:24px;border-radius:20px}.opt{font-size:16px}}
 
   /* TRUST: logos right under the card, equal space above and below */
+  .proof{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin:22px auto 0;color:var(--text-2);font-size:14px}
+  .proof span{display:inline-flex;align-items:center;gap:8px}
+  .proof svg{width:17px;height:17px;color:var(--accent);flex:none}
+  @media(max-width:700px){.proof{gap:14px;font-size:13px;margin-top:16px}}
   .trust{margin:30px auto 0;text-align:center}
   .tlabel{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-3)}
   .logo-marquee{margin-top:14px;overflow:hidden;position:relative}
@@ -301,6 +305,12 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
 
   <h1 class="hero">Stop Calling <span style="white-space:nowrap">Strangers.</span><br><span class="a">Call People <span style="white-space:nowrap">Who Trust You.</span></span></h1>
   <p class="lead">We help life insurance agents get more clients or recruits from social media, without depending on your warm market or referrals. <b>Answer 4 quick questions to see if you’re a fit.</b></p>
+
+  <div class="proof">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>200+ agents served</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>50+ five-star reviews</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>$1M+ in ads run</span>
+  </div>
 
   <div class="trust">
     <div class="tlabel">Trusted by agents at</div>
