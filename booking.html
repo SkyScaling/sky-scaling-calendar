@@ -11,7 +11,13 @@
 
 <!-- ================= CONFIG: EDIT THESE ================= -->
 <script>
+  /* Dec 17 2026: ads go straight to this page. "Book My Call" opens the 4 questions in a pop-up; the calendar shows only if they qualify (same questions, webhook and Lead event as /apply). People coming from /apply skip the questions. Built by build_test.py live. */
+  (function(){ var cc=(new URLSearchParams(location.search).get("country")||"").toLowerCase(), tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){}
+    window.SKY_US = cc==="us" ? true : cc==="ca" ? false : /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Boise|Detroit|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/.test(tz); })();
   window.SKY_CONFIG = {
+    TEST_MODE: false,  /* false = answers go to the CRM webhook and the Lead event fires (live). true = preview, nothing sent. */
+    WEBHOOK_URL: "https://services.leadconnectorhq.com/hooks/cIEiGPHzRWPAUucJJ6QA/webhook-trigger/cf7778dc-ec23-49a4-b202-c498962c2b08",
+    NOT_FIT_URL: "https://skyscaling-resource.netlify.app",
     LOGO_URL: "https://www.skyscaling.com/assets/sky-scaling-logo-vBi7C5xv.svg",
     BOOKING_URL: "https://link.skyscaling.com/widget/booking/Mb6C5glnR9O73dSITyzw",
     THANKYOU_URL: "thank-you.html",   /* page people land on AFTER they book (handled automatically) */
@@ -238,6 +244,115 @@
 
   /* Dec 3 2026 spacing pass (same rhythm on apply, booking and thank-you): phone 35 header gap, 16 badge to headline, 12 headline to intro, 38 between big blocks and before the footer */
   @media(max-width:700px){.logo-marquee{margin-top:28px}footer{margin-top:38px;padding-top:32px}}
+  /* QUIZ CARD (v2, Dec 3 2026): gradient border, segmented progress, A/B/C/D answer keys */
+  .qcard{position:relative;max-width:620px;margin:34px auto 0;border-radius:24px;padding:24px clamp(18px,4vw,34px) 28px;border:1px solid transparent;background:linear-gradient(180deg,#131935,#0c1020) padding-box,linear-gradient(150deg,rgba(82,113,255,0.85),rgba(143,107,255,0.40) 45%,rgba(148,160,196,0.14)) border-box;box-shadow:0 34px 90px -34px rgba(82,113,255,0.60)}
+  .qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-3)}
+  .qtop .qn{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#c3ccff;font-size:12px}
+  .qtop .qt{display:inline-flex;align-items:center;gap:6px}
+  .qtop .qt svg{width:14px;height:14px;color:var(--accent)}
+  .qseg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+  .qseg i{display:block;height:5px;border-radius:99px;background:rgba(148,160,196,0.16);transition:background .3s}
+  .qseg i.on{background:var(--grad)}
+  .qstep{margin-top:22px;animation:qin .28s ease}
+  @keyframes qin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .qstep h2{font-weight:700;font-size:clamp(22px,3.4vw,27px);line-height:1.22;letter-spacing:-0.015em}
+  .qhint{color:var(--text-3);font-size:14px;line-height:1.5;margin-top:8px}
+  .opts{display:grid;gap:10px;margin-top:20px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px 13px 13px;border-radius:14px;border:1px solid rgba(148,160,196,0.22);background:rgba(255,255,255,0.025);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:16.5px;font-weight:500;line-height:1.35;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+  .opt:hover{border-color:rgba(82,113,255,0.70);background:rgba(82,113,255,0.08);transform:translateY(-1px)}
+  .opt .key{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid rgba(148,160,196,0.30);background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:13.5px;color:var(--text-2);transition:all .15s}
+  .opt .tx{flex:1}
+  .opt .ck{flex:none;width:20px;height:20px;color:#fff;opacity:0;transform:scale(.6);transition:all .15s}
+  .opt.sel{border-color:var(--accent);background:linear-gradient(135deg,rgba(82,113,255,0.24),rgba(143,107,255,0.16))}
+  .opt.sel .key{background:var(--grad);border-color:transparent;color:#fff}
+  .opt.sel .ck{opacity:1;transform:none}
+  .qback{margin-top:16px;background:none;border:none;color:var(--text-3);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:500;cursor:pointer;padding:4px 0}
+  .qback:hover{color:var(--text-2)}
+  .fields{display:grid;gap:14px;margin-top:20px}
+  .field label{display:block;font-size:13.5px;font-weight:600;color:var(--text-2);margin-bottom:7px}
+  .field input{width:100%;padding:15px 16px;border-radius:12px;border:1px solid rgba(148,160,196,0.28);background:rgba(255,255,255,0.04);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:16px;outline:none;transition:border-color .15s,background .15s}
+  .field input::placeholder{color:#5d667f}
+  .field input:focus{border-color:var(--accent);background:rgba(82,113,255,0.07)}
+  .field.bad input{border-color:#ff6b7a}
+  .ferr{display:none;color:#ff8a96;font-size:13px;margin-top:6px}
+  .field.bad .ferr{display:block}
+  .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;padding:17px 20px;border:none;border-radius:14px;background:var(--grad);color:#fff;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:0.01em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+  .cta:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .cta[disabled]{opacity:0.7;cursor:default;transform:none}
+  .cta svg{width:18px;height:18px}
+  .fine{color:var(--text-3);font-size:12.5px;line-height:1.55;margin-top:14px;text-align:center}
+  .match{display:inline-flex;align-items:center;gap:8px;color:#7ee2a8;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:0.12em;text-transform:uppercase}
+  .match svg{width:16px;height:16px}
+  .nofit{text-align:center;padding:6px 2px 2px}
+  .nofit p{color:var(--text-2);font-size:16px;line-height:1.65;margin:12px auto 0;max-width:460px}
+  @media (prefers-reduced-motion:reduce){.qstep{animation:none}}
+  @media(max-width:700px){.qcard{margin-top:28px;border-radius:20px}.opt{font-size:16px}}
+
+
+  /* Dec 17 2026 TEST: test bar, Book My Call buttons, pop-up */
+  .testbar{position:relative;z-index:3;background:#ffcf33;color:#1a1300;text-align:center;font-weight:600;font-size:13px;line-height:1.4;padding:8px 14px}
+  /* Book My Call button (Dec 17 round 3): C is the base look. D = Gabriel's photo, E = white button. ?btn=c, d or e */
+  .bbtn{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;width:100%;max-width:440px;min-height:76px;margin:20px auto 0;padding:12px 14px;border:none;border-radius:20px;background:var(--grad);color:#fff;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:0.01em;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 18px 48px -14px rgba(82,113,255,0.80),inset 0 1px 0 rgba(255,255,255,0.28);transition:transform .18s ease,box-shadow .18s ease;animation:bpulse 2.6s ease-out infinite;-webkit-tap-highlight-color:transparent}
+  .bbtn:hover{transform:translateY(-2px)}
+  .bbtn:active{transform:scale(0.985)}
+  .bbtn .bi{position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center}
+  .bbtn .bi svg{width:21px;height:21px}
+  .bbtn .bi .face{display:none}
+  .bbtn .bt{flex:1;text-align:center;line-height:1.15}
+  .bbtn .bt b{display:block;font-weight:700}
+  .bbtn .bt small{display:block;font-family:'Inter',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:0;opacity:0.88;margin-top:3px}
+  .bbtn .ba{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#4b5cf0;display:flex;align-items:center;justify-content:center;animation:bnudge 1.6s ease-in-out infinite}
+  .bbtn .ba svg{width:20px;height:20px}
+  .bbtn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,0.42),transparent);transform:skewX(-20deg);animation:bsheen 3.8s ease-in-out infinite}
+  @keyframes bsheen{0%,55%{left:-70%}100%{left:135%}}
+  @keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(120,110,255,0.50),0 18px 48px -14px rgba(82,113,255,0.80)}70%{box-shadow:0 0 0 16px rgba(120,110,255,0),0 18px 48px -14px rgba(82,113,255,0.80)}100%{box-shadow:0 0 0 0 rgba(120,110,255,0),0 18px 48px -14px rgba(82,113,255,0.80)}}
+  @keyframes bnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+  /* D: Gabriel's photo instead of the calendar icon, with a green "online" dot */
+  body.btn-d .bbtn .bi{width:52px;height:52px;border-radius:50%;background:none;box-shadow:0 0 0 2px rgba(255,255,255,0.95)}
+  body.btn-d .bbtn .bi svg{display:none}
+  body.btn-d .bbtn .bi .face{display:block;width:100%;height:100%;border-radius:50%;background:#1d3fa8 url(data:image/jpeg;base64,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) center/cover no-repeat}
+  body.btn-d .bbtn .bi::after{content:"";position:absolute;right:-2px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2.5px #6a6df9;animation:bdot 2s ease-in-out infinite}
+  @keyframes bdot{0%,100%{box-shadow:0 0 0 2.5px #6a6df9,0 0 0 2.5px rgba(34,197,94,0.55)}50%{box-shadow:0 0 0 2.5px #6a6df9,0 0 0 7px rgba(34,197,94,0)}}
+  /* E: white button with the gradient icon and arrow (the brightest thing on the page) */
+  body.btn-e .bbtn{background:#fff;color:#0d1128;box-shadow:0 18px 50px -16px rgba(82,113,255,0.90),inset 0 -2px 0 rgba(82,113,255,0.18);animation:bpulsew 2.6s ease-out infinite}
+  body.btn-e .bbtn::after{background:linear-gradient(100deg,transparent,rgba(82,113,255,0.16),transparent)}
+  body.btn-e .bbtn .bi{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(82,113,255,0.9)}
+  body.btn-e .bbtn .bt small{color:#4b5cf0;opacity:1;font-weight:600}
+  body.btn-e .bbtn .ba{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(82,113,255,0.9)}
+  @keyframes bpulsew{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.45),0 18px 50px -16px rgba(82,113,255,0.90)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0),0 18px 50px -16px rgba(82,113,255,0.90)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 18px 50px -16px rgba(82,113,255,0.90)}}
+  @media(max-width:700px){.bbtn{font-size:18px;min-height:72px;gap:10px;margin-top:18px;padding:12px}.bbtn .bi,.bbtn .ba{width:42px;height:42px}body.btn-d .bbtn .bi{width:48px;height:48px}.bbtn .bt small{font-size:12.5px}}
+  @media(max-width:380px){.bbtn{font-size:17px}.bbtn .bi,.bbtn .ba{width:38px;height:38px}body.btn-d .bbtn .bi{width:44px;height:44px}.bbtn .bt small{font-size:12px}}
+  @media(max-width:370px){.bbtn{gap:8px;padding:11px 10px}.bbtn .bi,.bbtn .ba{width:36px;height:36px}body.btn-d .bbtn .bi{width:40px;height:40px}.bbtn .bt small{font-size:11.5px}}
+  @media (prefers-reduced-motion:reduce){.bbtn,body.btn-e .bbtn,.bbtn::after,.bbtn .ba,body.btn-d .bbtn .bi::after{animation:none}.bbtn::after{display:none}}
+  .testbar a{color:#1a1300;font-weight:800;margin:0 3px}
+  .testbar a.on{text-decoration:underline}
+  .book .book-note,.endcta .book-note{margin-top:14px}
+  .endcta{text-align:center;padding:66px 0 0;border-top:1px solid var(--border);margin-top:64px}
+  .endcta h2{font-weight:700;font-size:clamp(30px,4.4vw,40px);line-height:1.1;letter-spacing:-0.02em}
+  .endcta h2 .a{color:var(--accent)}
+  .modal{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .modal.open{display:block}
+  .mback{position:fixed;inset:0;background:rgba(3,5,12,0.80);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .mwrap{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:64px 16px 40px}
+  .mbox{position:relative;width:100%;max-width:620px;animation:qin .28s ease}
+  .mbox.wide{max-width:820px}
+  .mbox .qcard{margin:0}
+  .mclose{position:absolute;top:-48px;right:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--border-strong);background:rgba(255,255,255,0.06);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .mclose:hover{background:rgba(255,255,255,0.12)}
+  .mcal{border-radius:24px;padding:24px clamp(14px,3vw,28px) 24px;border:1px solid transparent;background:linear-gradient(180deg,#131935,#0c1020) padding-box,linear-gradient(150deg,rgba(82,113,255,0.85),rgba(143,107,255,0.40) 45%,rgba(148,160,196,0.14)) border-box;box-shadow:0 34px 90px -34px rgba(82,113,255,0.60)}
+  .mcal .mhead{text-align:center}
+  .mcal h2{font-weight:700;font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-0.02em;margin-top:12px;padding:0 8px}
+  .mcal h2 .a{color:var(--accent)}
+  .mcal .msub{text-align:center;color:var(--text-2);font-size:15px;line-height:1.6;max-width:480px;margin:12px auto 0;padding:0 8px}
+  /* no lonely last word in the new parts (phones that don't support balance just wrap normally) */
+  #book .bsub,.book-note,#quiz h2,#qmodal p,#qmodal .opt .tx{text-wrap:balance}
+  @media(max-width:700px){#book h2 .a,.endcta h2 .a,.mcal h2 .a{display:block}}  /* phone: the blue line always starts its own line */
+  .mcal #booking-mount{margin-top:20px}
+  .mcal .fbk{text-align:center;color:var(--text-3);font-size:13px;margin-top:12px}
+  .mcal .fbk a{color:#c3ccff}
+  body.mopen{overflow:hidden}
+  @media(max-width:700px){.mwrap{align-items:flex-start;padding:58px 8px 24px}.mcal{padding:22px 8px 16px;border-radius:20px}.mcal h2{font-size:28px}.endcta{padding-top:38px;margin-top:38px}}
+  @media(max-width:380px){.mcal h2{font-size:25px}}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -266,12 +381,12 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
 </script>
 <!-- End Google Analytics -->
 </head>
-<body>
+<body class="btn-d">
 <div class="bg-grid"></div><div class="bg-glow"></div>
 
 <header><div class="hdr-inner">
   <div class="logo"><img id="logo" alt="Sky Scaling" src=""><span class="fb">Sky Scaling</span></div>
-  <span class="pill">Final Step</span>
+  <span class="pill">Book Your Call</span>
 </div></header>
 
 <div class="wrap">
@@ -279,7 +394,7 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
   <div class="gwrap"><span class="gbadge" role="img" aria-label="Sky Scaling is rated 5.0 on Google. See our reviews."><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><b>5.0</b><span class="stars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="sep" aria-hidden="true"></span><span class="gt" id="g-who">For Life Agents in Canada</span></span></div>
   <h1 class="hero">Be the Agent <span style="white-space:nowrap">People Know</span><br> <span class="a" style="white-space:nowrap">Before You Call.</span></h1>
   <p class="lead"><b id="lead-b">You already know how to sell. What you're missing is visibility.</b> We grow your socials and run ads from your own Facebook and Instagram, so the right clients or recruits come to you, every month.</p>
-  <script>/* US visitors (by time zone, same test as the logos) get the bought-leads line. Canada keeps the visibility line. */(function(){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}if(/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Boise|Detroit|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/.test(tz)){var b=document.getElementById("lead-b");if(b){b.textContent="Bought leads don't know you. People who see you every week already trust you.";}var g=document.getElementById("g-who");if(g){g.textContent="For Life Agents in the US";}}})();</script>
+  <script>/* US visitors (by time zone, same test as the logos) get the bought-leads line. Canada keeps the visibility line. */(function(){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}if(window.SKY_US){var b=document.getElementById("lead-b");if(b){b.textContent="Bought leads don't know you. People who see you every week already trust you.";}var g=document.getElementById("g-who");if(g){g.textContent="For Life Agents in the US";}}})();</script>
 
   <div class="proof">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>200+ agents served</span>
@@ -309,13 +424,11 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
   </div>
 
 
-  <div class="book">
-    <h2>15 Minutes. <span class="a" style="white-space:nowrap">Let's See If We're a Fit.</span></h2>
-    <p class="bsub">Pick a time below. We'll jump on a quick Zoom, look at where your business is now, and see if what we do matches what you're building.</p>
-    <div id="booking-mount">
-      <div id="booking-fallback">Calendar not loading? <a href="https://link.skyscaling.com/widget/booking/Mb6C5glnR9O73dSITyzw" id="fallback-link" target="_blank" rel="noopener">Open it here</a></div>
-    </div>
-    <p class="book-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>You'll get a confirmation email and a reminder before your call, so you won't miss it.</p>
+  <div class="book" id="book">
+    <h2>15 Minutes. <span class="a">Let's See If We're&nbsp;a&nbsp;Fit.</span></h2>
+    <p class="bsub">A quick Zoom to look at where your business is now and see if what we do matches what you're building.</p>
+    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg><span class="face"></span></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
+    <p class="book-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 quick questions first. About 30 seconds.</p>
   </div>
 
   <section>
@@ -339,6 +452,12 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
     <div class="tgrid" id="tgrid"></div>
   </section>
 
+  <div class="endcta">
+    <h2>Ready? <span class="a">Let's See If We're&nbsp;a&nbsp;Fit.</span></h2>
+    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg><span class="face"></span></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
+    <p class="book-note" style="justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 quick questions first. About 30 seconds.</p>
+  </div>
+
   <footer>
     <div class="fl"><img id="flogo" alt="Sky Scaling" src=""></div>
     <div><a href="mailto:hello@skyscaling.com">hello@skyscaling.com</a></div>
@@ -347,7 +466,29 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
 
 </div>
 
-<script src="https://link.skyscaling.com/js/form_embed.js"></script>
+
+<div class="modal" id="qmodal" role="dialog" aria-modal="true" aria-label="Book your call">
+  <div class="mback" data-close></div>
+  <div class="mwrap" data-close>
+    <div class="mbox" id="mbox">
+      <button type="button" class="mclose" data-close aria-label="Close">&times;</button>
+      <div class="qcard" id="quiz" aria-live="polite">
+        <div class="qtop"><span class="qn" id="qn">Question 1 of 4</span><span class="qt" id="qtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>About 30 sec</span></div>
+        <div class="qseg" id="qseg"><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="qbody"></div>
+      </div>
+      <div class="mcal" id="mcal" hidden>
+        <div class="mhead"><span class="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You&rsquo;re a match</span>
+        <h2>Pick a Time <span class="a">That Works for&nbsp;You.</span></h2>
+        <p class="msub">A quick 15-minute Zoom. Your details are already filled in.</p></div>
+        <div id="booking-mount"></div>
+        <p class="fbk">Calendar not loading? <a href="#" id="fallback-link" target="_blank" rel="noopener">Open it here</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- form_embed.js now loads after the calendar is built (see the pop-up script) so it sizes the calendar like on the main page -->
 <script>
 /* ===== VSL A/B TEST (Oct 25 to Nov 1 2026, winner: A) =====
    Half the visitors see video A (Credibility First), half see video B (Break the Belief).
@@ -412,7 +553,7 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
   var LG=(C.LOGOS||[]);
   /* US visitors see the companies in both countries plus the big US ones (their time zone tells us). Everyone else sees the Canadian list. */
   (function(){ var tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){}
-    if(/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Boise|Detroit|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/.test(tz)){
+    if(window.SKY_US){
       var f=LG.filter(function(l){ return l.both||l.us; }); if(f.length){ LG=f; } }
     else { LG=LG.filter(function(l){ return !l.us; }); } })();
   var reduceMo = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -493,13 +634,7 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
     var q=qp.toString();
     return q ? base+(base.indexOf('?')>-1?'&':'?')+q : base;
   }
-  var mount=document.getElementById('booking-mount');
-  if(C.BOOKING_URL){
-    var id=(C.BOOKING_URL.split('/').pop()||'cal').replace(/[^\w-]/g,'');
-    mount.innerHTML='<iframe src="'+buildBookingSrc()+'" scrolling="no" id="'+id+'_book" title="Book your call"></iframe>';
-  } else {
-    var fl=document.getElementById('fallback-link'); if(fl) fl.href=C.BOOKING_URL||"#";
-  }
+  /* Dec 17 2026 test: the calendar is built by the pop-up script below, only after they qualify. */
 
   /* ---------- BACKGROUND REDIRECT: no calendar change needed ----------
      GHL's calendar iframe posts an ARRAY to the parent; the first item is
@@ -522,6 +657,149 @@ src="https://www.facebook.com/tr?id=1532837473873011&ev=PageView&noscript=1"
     }
     if(booked){ goThankYou(); }
   }, false);
+})();
+</script>
+
+<script>
+/* ===== Dec 17 2026 TEST: BOOK MY CALL POP-UP =====
+   "Book My Call" opens the same 4 questions as the apply page. Qualify + contact details = the calendar opens in the pop-up, pre-filled.
+   Not a fit = the same free page as the apply page. Live mode sends the answers to the same CRM webhook and fires the Lead event, like apply.html. */
+(function(){
+  var C = window.SKY_CONFIG || {}, US = !!window.SKY_US, TEST = !!C.TEST_MODE;
+  var qs = new URLSearchParams(location.search);
+  var modal=document.getElementById('qmodal'), box=document.getElementById('mbox'), quiz=document.getElementById('quiz'), cal=document.getElementById('mcal');
+  var body=document.getElementById('qbody'), qn=document.getElementById('qn'), qtime=document.getElementById('qtime'), segs=document.querySelectorAll('#qseg i');
+  var Q = [
+    { key:'licensed', q: US ? 'Are you a licensed life insurance agent in the US?' : 'Are you a licensed life insurance agent in Canada?',
+      o:[ {t:'Yes, 1+ year in'}, {t:'Yes, less than a year', no:true}, {t:'No, I\u2019m not licensed', no:true} ] },
+    { key:'struggle', q:'What\u2019s your biggest struggle right now?',
+      o:[ {t:'My warm market is running dry'}, {t:'My leads are up and down'}, {t:'Bought leads are bad or shared'}, {t:'I want to grow using social media'} ] },
+    { key:'start', q:'If things align, when would you want to start?',
+      o:[ {t:'As soon as possible'}, {t:'Within 30 days'}, {t:'In 1 to 3 months'}, {t:'Just looking for now'} ] },
+    { key:'budget', q:'How much are you ready to invest in your marketing each month?', hint:'Ad spend plus our fee. Just a ballpark.',
+      o:[ {t:'Less than $1,000', no:true}, {t:'$1,000 to $1,500'}, {t:'$1,500 to $2,500'}, {t:'$2,500+'} ] }
+  ];
+  var A = {}, i = 0, TOTAL = Q.length + 1, who = null, started=false;
+  /* came from /apply (already answered + details in the link): skip the questions, open the calendar */
+  if(qs.get('src')==='lp' && qs.get('email')){ who = { first_name:qs.get('first_name')||'', last_name:qs.get('last_name')||'', email:qs.get('email'), phone:qs.get('phone')||'' }; }
+  var CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function ev(name, params){ if(TEST) return; try{ fbq('trackCustom', name, params||{}); }catch(e){} try{ gtag('event', name.toLowerCase(), params||{}); }catch(e){} }
+  function progress(n, label){ qn.textContent=label; for(var k=0;k<segs.length;k++){ segs[k].classList.toggle('on', k<=n); } }
+
+  function open(){
+    modal.classList.add('open'); document.body.classList.add('mopen');
+    if(who){ showCal(); } else { if(!started){ started=true; ev('LP_Open'); } showQ(); }
+    setTimeout(function(){ modal.scrollTop=0; }, 0);
+  }
+  function close(){ modal.classList.remove('open'); document.body.classList.remove('mopen'); }
+  document.querySelectorAll('.js-open').forEach(function(b){ b.addEventListener('click', open); });
+  modal.addEventListener('click', function(e){ if(e.target.hasAttribute && e.target.hasAttribute('data-close')) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && modal.classList.contains('open')) close(); });
+
+  function showQ(){
+    quiz.hidden=false; cal.hidden=true; box.classList.remove('wide');
+    var st=Q[i]; progress(i, 'Question '+(i+1)+' of '+Q.length); qtime.style.display='';
+    var h='<div class="qstep"><h2>'+esc(st.q)+'</h2>'+(st.hint?'<p class="qhint">'+esc(st.hint)+'</p>':'')+'<div class="opts">';
+    st.o.forEach(function(o,k){ h+='<button type="button" class="opt'+(A[st.key]===o.t?' sel':'')+'" data-k="'+k+'"><span class="key" aria-hidden="true">'+'ABCD'.charAt(k)+'</span><span class="tx">'+esc(o.t)+'</span>'+CHECK+'</button>'; });
+    h+='</div>'+(i>0?'<button type="button" class="qback" id="qback">Back</button>':'')+'</div>';
+    body.innerHTML=h;
+    body.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){
+      var o=st.o[+b.getAttribute('data-k')]; A[st.key]=o.t;
+      body.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel');
+      if(i===0) ev('LP_Start');
+      setTimeout(function(){ if(o.no){ notFit(); } else { i++; if(i<Q.length) showQ(); else showContact(); } }, 220);
+    }); });
+    var bk=document.getElementById('qback'); if(bk) bk.addEventListener('click', function(){ i--; showQ(); });
+  }
+
+  function showContact(){
+    progress(Q.length, 'Last step'); qtime.style.display='none';
+    body.innerHTML='<div class="qstep">'+
+      '<span class="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You\u2019re a match</span>'+
+      '<h2 style="margin-top:10px">Where should we send your Zoom link?</h2>'+
+      '<p class="qhint">Next, you pick your time. Your info is never shared.</p>'+
+      '<form id="cform" novalidate><div class="fields">'+
+        '<div class="field" id="f-name"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" placeholder="Your first and last name"><div class="ferr">Please enter your full name.</div></div>'+
+        '<div class="field" id="f-email"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"><div class="ferr">Please enter a valid email.</div></div>'+
+        '<div class="field" id="f-phone"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555"><div class="ferr">Please enter a valid mobile number.</div></div>'+
+      '</div>'+
+      '<button type="submit" class="cta" id="csub">Pick My Time '+ARROW+'</button>'+
+      '<p class="fine">By continuing, you agree that Sky Scaling can call and text you about your request. Message and data rates may apply. Reply STOP to opt out.</p>'+
+      '</form><button type="button" class="qback" id="qback">Back</button></div>';
+    document.getElementById('qback').addEventListener('click', function(){ i=Q.length-1; showQ(); });
+    document.getElementById('cform').addEventListener('submit', submit);
+    setTimeout(function(){ try{ document.getElementById('name').focus({preventScroll:true}); }catch(e){} }, 50);
+  }
+
+  function notFit(){
+    progress(TOTAL, 'Thanks for your answers'); qtime.style.display='none';
+    ev('LP_NotFit', { reason: A.budget==='Less than $1,000' ? 'budget' : 'licence' });
+    body.innerHTML='<div class="qstep nofit"><h2>Thanks for your interest!</h2>'+
+      '<p>Based on your answers, this isn\u2019t the right fit for you right now. But you\u2019re closer than you think. We built a free page that shows you exactly what to focus on to get ready. No cost, no catch.</p>'+
+      '<a class="cta" href="'+esc(C.NOT_FIT_URL||'#')+'">See My Next Steps '+ARROW+'</a>'+
+      '<button type="button" class="qback" id="qback">Back</button></div>';
+    document.getElementById('qback').addEventListener('click', function(){ i=Math.min(i,Q.length-1); showQ(); });
+  }
+
+  function val(id){ return (document.getElementById(id).value||'').trim(); }
+  function mark(id, ok){ document.getElementById(id).classList.toggle('bad', !ok); return ok; }
+
+  function submit(e){
+    e.preventDefault();
+    var name=val('name').replace(/\s+/g,' '), email=val('email'), phoneRaw=val('phone'), digits=phoneRaw.replace(/\D/g,'');
+    var ok = mark('f-name', name.split(' ').length>=2 && name.length>=3);
+    ok = mark('f-email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) && ok;
+    ok = mark('f-phone', digits.length>=10 && digits.length<=15) && ok;
+    if(!ok) return;
+    var phone = digits.length===10 ? '+1'+digits : (digits.length===11 && digits[0]==='1' ? '+'+digits : '+'+digits);
+    var parts=name.split(' '), first=parts.shift(), last=parts.join(' ');
+    who = { first_name:first, last_name:last, email:email, phone:phone };
+    var eid='lp-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+    var p = { full_name:name, first_name:first, last_name:last, email:email, phone:phone,
+      licensed:A.licensed, struggle:A.struggle, start:A.start, budget:A.budget,
+      country: US ? 'US' : 'Canada', source:'Booking Page Pop-up', event_id:eid, page:location.href.split('#')[0], submitted_at:new Date().toISOString() };
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad_id','adset_id','campaign_id'].forEach(function(k){ var v=qs.get(k); if(v) p[k]=v; });
+    if(!TEST){
+      try{ fbq('track','Lead',{content_name:'Sky Scaling Booking Page'},{eventID:eid}); }catch(err){}
+      try{ gtag('event','generate_lead',{method:'booking_popup'}); }catch(err){}
+      send(p);
+    }
+    showCal();
+  }
+
+  /* same webhook call as apply.html: JSON first, plain text if the browser blocks it */
+  function send(p){
+    if(!C.WEBHOOK_URL) return;
+    var b=JSON.stringify(p);
+    fetch(C.WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true})
+      .catch(function(){ return fetch(C.WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:b,keepalive:true}).catch(function(){}); });
+  }
+
+  function calSrc(){
+    var base=C.BOOKING_URL||''; var qp=new URLSearchParams();
+    qs.forEach(function(v,k){ qp.set(k,v); });
+    if(who){ Object.keys(who).forEach(function(k){ qp.set(k, who[k]); }); }
+    var q=qp.toString(); return q ? base+(base.indexOf('?')>-1?'&':'?')+q : base;
+  }
+  var built=false;
+  function showCal(){
+    quiz.hidden=true; cal.hidden=false; box.classList.add('wide');
+    if(!built){ built=true;
+      var src=calSrc(), id=((C.BOOKING_URL||'').split('/').pop()||'cal').replace(/[^\w-]/g,'');
+      document.getElementById('booking-mount').innerHTML='<iframe src="'+esc(src)+'" scrolling="no" id="'+id+'_book" title="Book your call"></iframe>';
+      document.getElementById('fallback-link').href=src;
+      /* the CRM embed script only sets up calendars that exist when it runs, so load it now (once) */
+      if(!document.getElementById('ghl-embed')){ var sc=document.createElement('script'); sc.id='ghl-embed'; sc.src='https://link.skyscaling.com/js/form_embed.js'; document.body.appendChild(sc); }
+    }
+    setTimeout(function(){ modal.scrollTop=0; }, 0);
+  }
+  var lastNarrow = window.innerWidth < 640;
+  window.addEventListener('resize', function(){
+    var n = window.innerWidth < 640; if(n===lastNarrow) return; lastNarrow=n;
+    var f=document.querySelector('#booking-mount iframe'); if(f){ var u=f.src; f.src='about:blank'; setTimeout(function(){ f.src=u; }, 50); }
+  });
 })();
 </script>
 </body>
