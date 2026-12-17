@@ -292,39 +292,43 @@
 
   /* Dec 17 2026 TEST: test bar, Book My Call buttons, pop-up */
   .testbar{position:relative;z-index:3;background:#ffcf33;color:#1a1300;text-align:center;font-weight:600;font-size:13px;line-height:1.4;padding:8px 14px}
-  /* Book My Call button: 3 looks to compare on the test page (?btn=a, b or c) */
-  .bbtn{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;width:100%;max-width:440px;min-height:66px;margin:28px auto 0;padding:11px 12px;border:none;border-radius:999px;background:var(--grad);color:#fff;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:0.01em;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 18px 48px -14px rgba(82,113,255,0.80),inset 0 1px 0 rgba(255,255,255,0.28);transition:transform .18s ease,box-shadow .18s ease;animation:bpulse 2.6s ease-out infinite}
+  /* Book My Call button (Dec 17 round 3): C is the base look. D = Gabriel's photo, E = white button. ?btn=c, d or e */
+  .bbtn{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;width:100%;max-width:440px;min-height:76px;margin:20px auto 0;padding:12px 14px;border:none;border-radius:20px;background:var(--grad);color:#fff;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:0.01em;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 18px 48px -14px rgba(82,113,255,0.80),inset 0 1px 0 rgba(255,255,255,0.28);transition:transform .18s ease,box-shadow .18s ease;animation:bpulse 2.6s ease-out infinite;-webkit-tap-highlight-color:transparent}
   .bbtn:hover{transform:translateY(-2px)}
-  .bbtn .bi{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center}
+  .bbtn:active{transform:scale(0.985)}
+  .bbtn .bi{position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center}
   .bbtn .bi svg{width:21px;height:21px}
+  .bbtn .bi .face{display:none}
   .bbtn .bt{flex:1;text-align:center;line-height:1.15}
   .bbtn .bt b{display:block;font-weight:700}
-  .bbtn .bt small{display:none;font-family:'Inter',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:0;opacity:0.85;margin-top:3px}
-  .bbtn .ba{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#4b5cf0;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+  .bbtn .bt small{display:block;font-family:'Inter',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:0;opacity:0.88;margin-top:3px}
+  .bbtn .ba{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#4b5cf0;display:flex;align-items:center;justify-content:center;animation:bnudge 1.6s ease-in-out infinite}
   .bbtn .ba svg{width:20px;height:20px}
-  .bbtn:hover .ba{transform:translateX(4px)}
   .bbtn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,0.42),transparent);transform:skewX(-20deg);animation:bsheen 3.8s ease-in-out infinite}
   @keyframes bsheen{0%,55%{left:-70%}100%{left:135%}}
   @keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(120,110,255,0.50),0 18px 48px -14px rgba(82,113,255,0.80)}70%{box-shadow:0 0 0 16px rgba(120,110,255,0),0 18px 48px -14px rgba(82,113,255,0.80)}100%{box-shadow:0 0 0 0 rgba(120,110,255,0),0 18px 48px -14px rgba(82,113,255,0.80)}}
-  /* B: dark button with a moving gradient border */
-  @property --bang{syntax:'<angle>';inherits:false;initial-value:0deg}
-  body.btn-b .bbtn{background:linear-gradient(135deg,#141a3a,#0d1128) padding-box,conic-gradient(from var(--bang),#5271ff,#8f6bff,#3ad1ff,#8f6bff,#5271ff) border-box;border:2px solid transparent;box-shadow:0 0 44px -10px rgba(82,113,255,0.75);animation:bspin 4s linear infinite}
-  body.btn-b .bbtn::after{display:none}
-  body.btn-b .bbtn .bi{background:var(--accent-tint);color:#c3ccff}
-  body.btn-b .bbtn .ba{background:var(--grad);color:#fff}
-  @keyframes bspin{to{--bang:360deg}}
-  /* C: two lines, rounder corners, arrow that nudges */
-  body.btn-c .bbtn{border-radius:20px;min-height:76px;padding:12px 14px}
-  body.btn-c .bbtn .bi{border-radius:14px}
-  body.btn-c .bbtn .bt small{display:block}
-  body.btn-c .bbtn .ba{animation:bnudge 1.6s ease-in-out infinite}
   @keyframes bnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
-  @media(max-width:700px){.bbtn{font-size:18px;min-height:62px;gap:12px}.bbtn .bi,.bbtn .ba{width:40px;height:40px}}
-  @media (prefers-reduced-motion:reduce){.bbtn,.bbtn::after,body.btn-c .bbtn .ba{animation:none}.bbtn::after{display:none}}
+  /* D: Gabriel's photo instead of the calendar icon, with a green "online" dot */
+  body.btn-d .bbtn .bi{width:48px;height:48px;border-radius:50%;background:none;box-shadow:0 0 0 2px rgba(255,255,255,0.95)}
+  body.btn-d .bbtn .bi svg{display:none}
+  body.btn-d .bbtn .bi .face{display:block;width:100%;height:100%;border-radius:50%;background:#1d3fa8 url(data:image/jpeg;base64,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) center/cover no-repeat}
+  body.btn-d .bbtn .bi::after{content:"";position:absolute;right:-2px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2.5px #6a6df9;animation:bdot 2s ease-in-out infinite}
+  @keyframes bdot{0%,100%{box-shadow:0 0 0 2.5px #6a6df9,0 0 0 2.5px rgba(34,197,94,0.55)}50%{box-shadow:0 0 0 2.5px #6a6df9,0 0 0 7px rgba(34,197,94,0)}}
+  /* E: white button with the gradient icon and arrow (the brightest thing on the page) */
+  body.btn-e .bbtn{background:#fff;color:#0d1128;box-shadow:0 18px 50px -16px rgba(82,113,255,0.90),inset 0 -2px 0 rgba(82,113,255,0.18);animation:bpulsew 2.6s ease-out infinite}
+  body.btn-e .bbtn::after{background:linear-gradient(100deg,transparent,rgba(82,113,255,0.16),transparent)}
+  body.btn-e .bbtn .bi{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(82,113,255,0.9)}
+  body.btn-e .bbtn .bt small{color:#4b5cf0;opacity:1;font-weight:600}
+  body.btn-e .bbtn .ba{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(82,113,255,0.9)}
+  @keyframes bpulsew{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.45),0 18px 50px -16px rgba(82,113,255,0.90)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0),0 18px 50px -16px rgba(82,113,255,0.90)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 18px 50px -16px rgba(82,113,255,0.90)}}
+  @media(max-width:700px){.bbtn{font-size:18px;min-height:72px;gap:10px;margin-top:18px;padding:12px}.bbtn .bi,.bbtn .ba{width:42px;height:42px}body.btn-d .bbtn .bi{width:44px;height:44px}.bbtn .bt small{font-size:12.5px}}
+  @media(max-width:380px){.bbtn{font-size:17px}.bbtn .bi,.bbtn .ba{width:38px;height:38px}body.btn-d .bbtn .bi{width:40px;height:40px}.bbtn .bt small{font-size:12px}}
+  @media(max-width:370px){.bbtn{gap:8px;padding:11px 10px}.bbtn .bi,.bbtn .ba{width:36px;height:36px}body.btn-d .bbtn .bi{width:38px;height:38px}.bbtn .bt small{font-size:11.5px}}
+  @media (prefers-reduced-motion:reduce){.bbtn,body.btn-e .bbtn,.bbtn::after,.bbtn .ba,body.btn-d .bbtn .bi::after{animation:none}.bbtn::after{display:none}}
   .testbar a{color:#1a1300;font-weight:800;margin:0 3px}
   .testbar a.on{text-decoration:underline}
-  .book .book-note{margin-top:14px}
-  .endcta{text-align:center;padding:60px 0 0;border-top:1px solid var(--border);margin-top:64px}
+  .book .book-note,.endcta .book-note{margin-top:14px}
+  .endcta{text-align:center;padding:56px 0 0;border-top:1px solid var(--border);margin-top:64px}
   .endcta h2{font-weight:700;font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-0.02em}
   .endcta h2 .a{color:var(--accent)}
   .modal{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -352,8 +356,8 @@
 <script>window.fbq=window.fbq||function(){};window.gtag=window.gtag||function(){};</script>
 </head>
 <body>
-<div class="testbar">Test page. Nothing you enter here is saved. Please don't book a real time. Button style: <a href="?btn=a" data-b="a">A</a> <a href="?btn=b" data-b="b">B</a> <a href="?btn=c" data-b="c">C</a></div>
-<script>(function(){var q=new URLSearchParams(location.search),b=(q.get("btn")||"a").toLowerCase();if(!/^[abc]$/.test(b))b="a";document.body.classList.add("btn-"+b);document.querySelectorAll(".testbar a[data-b]").forEach(function(a){var u=new URLSearchParams(location.search);u.set("btn",a.getAttribute("data-b"));a.href="?"+u.toString();if(a.getAttribute("data-b")===b)a.className="on";});})();</script>
+<div class="testbar">Test page. Nothing you enter here is saved. Please don't book a real time. Button: <a href="?btn=c" data-b="c">C</a> <a href="?btn=d" data-b="d">D</a> <a href="?btn=e" data-b="e">E</a></div>
+<script>(function(){var q=new URLSearchParams(location.search),b=(q.get("btn")||"c").toLowerCase();if(!/^[cde]$/.test(b))b="c";document.body.classList.add("btn-"+b);document.querySelectorAll(".testbar a[data-b]").forEach(function(a){var u=new URLSearchParams(location.search);u.set("btn",a.getAttribute("data-b"));a.href="?"+u.toString();if(a.getAttribute("data-b")===b)a.className="on";});})();</script>
 <div class="bg-grid"></div><div class="bg-glow"></div>
 
 <header><div class="hdr-inner">
@@ -399,7 +403,7 @@
   <div class="book" id="book">
     <h2>15 Minutes. <span class="a" style="white-space:nowrap">Let's See If We're a Fit.</span></h2>
     <p class="bsub">A quick Zoom to look at where your business is now and see if what we do matches what you're building.</p>
-    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
+    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg><span class="face"></span></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
     <p class="book-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 quick questions first. About 30 seconds.</p>
   </div>
 
@@ -425,8 +429,8 @@
   </section>
 
   <div class="endcta">
-    <h2>Ready? <span class="a">Let's See If We're a Fit.</span></h2>
-    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
+    <h2>Ready? <span class="a" style="white-space:nowrap">Let's See If We're a Fit.</span></h2>
+    <button type="button" class="bbtn js-open"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg><span class="face"></span></span><span class="bt"><b>Book My Call</b><small>15-minute Zoom with Gabriel</small></span><span class="ba" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
     <p class="book-note" style="justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 quick questions first. About 30 seconds.</p>
   </div>
 
@@ -460,7 +464,7 @@
   </div>
 </div>
 
-<script src="https://link.skyscaling.com/js/form_embed.js"></script>
+<!-- form_embed.js now loads after the calendar is built (see the pop-up script) so it sizes the calendar like on the main page -->
 <script>
 /* ===== VSL A/B TEST (Oct 25 to Nov 1 2026, winner: A) =====
    Half the visitors see video A (Credibility First), half see video B (Break the Belief).
@@ -760,6 +764,8 @@
       var src=calSrc(), id=((C.BOOKING_URL||'').split('/').pop()||'cal').replace(/[^\w-]/g,'');
       document.getElementById('booking-mount').innerHTML='<iframe src="'+esc(src)+'" scrolling="no" id="'+id+'_book" title="Book your call"></iframe>';
       document.getElementById('fallback-link').href=src;
+      /* the CRM embed script only sets up calendars that exist when it runs, so load it now (once) */
+      if(!document.getElementById('ghl-embed')){ var sc=document.createElement('script'); sc.id='ghl-embed'; sc.src='https://link.skyscaling.com/js/form_embed.js'; document.body.appendChild(sc); }
     }
     setTimeout(function(){ modal.scrollTop=0; }, 0);
   }
